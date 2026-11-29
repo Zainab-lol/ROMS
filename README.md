@@ -27,6 +27,8 @@ g++ -std=c++11 main.cpp -o kitchen
 | `menu_ui.h` | Menu-driven screen for menu management (`menuManagementScreen`) |
 | `menu_demo.cpp` | Standalone test program for the menu module |
 | `menu.txt` | Created when the menu is saved (`id,name,price,category`) |
+| `orders.h` | Orders and billing: current order as a linked list (more parts coming) |
+| `orders_demo.cpp` | Standalone test program for the orders module |
 
 ## Order status flow
 `Pending → Preparing → Ready → Served`
@@ -128,6 +130,27 @@ d = depth of the path, c = children per node.
 | load menu | O(L) plus category paths | O(n) |
 
 Each line is `id,name,price,category path`. The category tree is rebuilt from the paths when the file is loaded.
+
+
+## Orders and Billing (Zarghoon)
+
+Build and run the standalone version:
+```bash
+g++ -std=c++11 orders_demo.cpp -o orders
+./orders
+```
+
+n = number of items in the current order, M = number of menu items.
+
+### 11. Current order (singly linked list with head and tail pointers)
+| Operation | Time | Space |
+|-----------|------|-------|
+| addItem (add at the end using tail) | O(1) | O(1) |
+| display | O(n) | O(1) |
+| destructor (delete every node) | O(n) | O(1) |
+| addFromMenu (linear search in the menu, then addItem) | O(M) | O(1) |
+
+Each node copies the item's id, name and price from the menu, so old orders keep the price the customer paid.
 
 ## Notes
 - Bubble sort is used because it is covered in the course; it is fine for a small menu.
