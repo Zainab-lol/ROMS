@@ -1,0 +1,113 @@
+// orders.h - Orders and Billing (Member: Zarghoon)
+
+// ----- Include guard -----
+//ORDERS_H is not defined yet so we use ifndef
+#ifndef ORDERS_H
+#define ORDERS_H
+
+
+// because menu.h includes structures.h etc
+#include "menu.h"
+
+// =====================================================
+// OrderNode: ONE box in the linked list. It stores one item of the order.
+// =====================================================
+class OrderNode {
+public:
+    int id;            // item ID (same ID as in Mariam's menu)
+    string name;       // item name, e.g. "Zinger Burger"
+    double price;      // price of ONE piece (double = number with decimals)
+    int qty;           // how many pieces the customer wants
+    OrderNode* next;   // pointer (variable that stores a memory address) to the next node
+
+    // Constructor
+    OrderNode(int i, string n, double p, int q) {
+        id = i;            
+        name = n;
+        price = p;
+        qty = q;
+        next = nullptr;    //theres no next node yet
+    }
+};
+
+// =====================================================
+// Order: the whole linked list (the full order of one customer).
+// =====================================================
+class Order {
+private:                   
+    OrderNode* head;       
+    OrderNode* tail;      
+
+public:
+
+    Order() {
+        head = nullptr;
+        tail = nullptr;
+    }
+
+   //Copying would make two orders share the same nodes and delete them twice, so I disabled copying
+    Order(const Order&) = delete;
+    Order& operator=(const Order&) = delete;
+
+    // ---------- addItem: add one item at the END of the list ----------
+    // Time: O(1) 
+  
+    void addItem(int id, string name, double price, int qty) {
+        // "new" creates a node in heap memory (memory we control by hand,
+        // it stays alive until we delete it). It returns the node's address.
+        OrderNode* node = new OrderNode(id, name, price, qty);
+
+        if (head == nullptr) {      // is the list empty?
+            head = tail = node;     // then the new node is both first and last
+        } else {
+            tail->next = node;     // Link the old last node to the new node. 
+                                    
+            tail = node;            // the new node is now the last one
+        }
+    }
+
+    // ---------- display: print every item ----------
+    // Time: O(n) we visit every node
+    void display() {
+        OrderNode* cur = head;      
+        while (cur != nullptr) {   
+            cout << "  " << cur->name << " x" << cur->qty        // print current node's data
+                 << " @ " << cur->price << endl;
+            cur = cur->next;        // move to the next node
+        }
+    }
+
+    // ---------- Destructor: runs automatically when the Order is destroyed ----------
+    // to avoid memory leak
+    
+    // Time: O(n).
+    ~Order() {
+        OrderNode* cur = head;      // start at the first node
+        while (cur != nullptr) {
+            OrderNode* nxt = cur->next;   // save the next node's address FIRST,
+                                          // because after delete we can't read cur->next
+            delete cur;                   // free this node's memory
+            cur = nxt;                    // move on to the saved next node
+        }
+    }
+};
+
+// =====================================================
+// addFromMenu: connects my Order to Mariam's menu.
+// Returns true if the item was found and added, false otherwise.
+
+// =====================================================
+// "Order&" and "MenuManager&" are references: the function works on the REAL objects,
+// not copies. That is why the order really gets the new item.
+bool addFromMenu(Order& order, MenuManager& menu, int itemId, int qty) {
+    int i = menu.linearSearchById(itemId);   // position of the item in mariams array, or -1 if not found
+  
+    if (i == -1 || qty <= 0) return false;   // item doesn't exist or quantity is invalid: stop here
+
+    const MenuItem& m = menu.at(i);          // get the item. "const" = we only read it, never change it
+    order.addItem(m.id, m.name, m.price, qty);   // COPY id, name, price into our own node.
+                                                 // Later price changes in the menu won't change old orders.
+    return true;                             // successssss
+}
+
+#endif   // end of the include guard
