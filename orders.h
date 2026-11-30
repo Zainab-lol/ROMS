@@ -12,16 +12,16 @@
 // =====================================================
 // OrderNode: ONE box in the linked list. It stores one item of the order.
 // =====================================================
-class OrderNode {
+class BillItemNode {
 public:
     int id;            // item ID (same ID as in Mariam's menu)
     string name;       // item name, e.g. "Zinger Burger"
     double price;      // price of ONE piece (double = number with decimals)
     int qty;           // how many pieces the customer wants
-    OrderNode* next;   // pointer (variable that stores a memory address) to the next node
+    BillItemNode* next;   // pointer (variable that stores a memory address) to the next node
 
     // Constructor
-    OrderNode(int i, string n, double p, int q) {
+    BillItemNode(int i, string n, double p, int q) {
         id = i;            
         name = n;
         price = p;
@@ -33,21 +33,21 @@ public:
 // =====================================================
 // Order: the whole linked list (the full order of one customer).
 // =====================================================
-class Order {
+class CustomerOrder {
 private:                   
-    OrderNode* head;       
-    OrderNode* tail;      
+    BillItemNode* head;       
+    BillItemNode* tail;      
 
 public:
 
-    Order() {
+    CustomerOrder() {
         head = nullptr;
         tail = nullptr;
     }
 
    //Copying would make two orders share the same nodes and delete them twice, so I disabled copying
-    Order(const Order&) = delete;
-    Order& operator=(const Order&) = delete;
+    CustomerOrder(const CustomerOrder&) = delete;
+    CustomerOrder& operator=(const CustomerOrder&) = delete;
 
     // ---------- addItem: add one item at the END of the list ----------
     // Time: O(1) 
@@ -55,7 +55,7 @@ public:
     void addItem(int id, string name, double price, int qty) {
         // "new" creates a node in heap memory (memory we control by hand,
         // it stays alive until we delete it). It returns the node's address.
-        OrderNode* node = new OrderNode(id, name, price, qty);
+        BillItemNode* node = new BillItemNode(id, name, price, qty);
 
         if (head == nullptr) {      // is the list empty?
             head = tail = node;     // then the new node is both first and last
@@ -69,7 +69,7 @@ public:
     // ---------- display: print every item ----------
     // Time: O(n) we visit every node
     void display() {
-        OrderNode* cur = head;      
+        BillItemNode* cur = head;      
         while (cur != nullptr) {   
             cout << "  " << cur->name << " x" << cur->qty        // print current node's data
                  << " @ " << cur->price << endl;
@@ -81,10 +81,10 @@ public:
     // to avoid memory leak
     
     // Time: O(n).
-    ~Order() {
-        OrderNode* cur = head;      // start at the first node
+    ~CustomerOrder() {
+        BillItemNode* cur = head;      // start at the first node
         while (cur != nullptr) {
-            OrderNode* nxt = cur->next;   // save the next node's address FIRST,
+            BillItemNode* nxt = cur->next;   // save the next node's address FIRST,
                                           // because after delete we can't read cur->next
             delete cur;                   // free this node's memory
             cur = nxt;                    // move on to the saved next node
@@ -99,7 +99,7 @@ public:
 // =====================================================
 // "Order&" and "MenuManager&" are references: the function works on the REAL objects,
 // not copies. That is why the order really gets the new item.
-bool addFromMenu(Order& order, MenuManager& menu, int itemId, int qty) {
+bool addFromMenu(CustomerOrder& order, MenuManager& menu, int itemId, int qty) {
     int i = menu.linearSearchById(itemId);   // position of the item in mariams array, or -1 if not found
   
     if (i == -1 || qty <= 0) return false;   // item doesn't exist or quantity is invalid: stop here
