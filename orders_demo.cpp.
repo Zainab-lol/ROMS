@@ -8,7 +8,7 @@ int main() {          // main() is where every C++ program starts running
     menu.addItem("Zinger Burger", 450, "Food/Fast Food/Burger");
     menu.addItem("Cola", 120, "Drinks/Cold Drinks");
 
-    Order order;                      // an empty order (your class)
+    CustomerOrder order;                      // an empty order (your class)
     addFromMenu(order, menu, 1, 2);   // item ID 1 (Burger), quantity 2
     addFromMenu(order, menu, 2, 1);   // item ID 2 (Cola), quantity 1
 
