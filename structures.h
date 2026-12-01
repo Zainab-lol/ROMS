@@ -6,6 +6,9 @@
 #include <string>
 #include <fstream>
 #include <iomanip>
+#include "structures.h"
+#include <sstream>
+#include <cstdlib>  
 using namespace std;
 
 
@@ -54,13 +57,16 @@ public:
     }
 
     Order dequeue() {
-        OrderNode* t = front;
-        Order o = t->data;
-        front = front->next;
-        if (front == NULL) rear = NULL;
-        delete t;
-        count--;
-        return o;
+    if (isEmpty()) 
+        return Order{-1, 0, "", 0, 0.0, PENDING};   // safe: id -1 means "none"
+    OrderNode* t = front;
+    Order o = t->data;
+    front = front->next;
+    if (front == NULL) 
+        rear = NULL;
+    delete t;
+    count--;
+    return o;
     }
 
 
@@ -84,7 +90,8 @@ class WaitingList {
     Customer arr[CAP];
     int front, rear, count;
 public:
-    WaitingList() : front(0), rear(-1), count(0) {}
+    WaitingList() : front(0), rear(-1), count(0) {} // constructor
+    ~KitchenQueue() { while (!isEmpty()) dequeue(); } // destructor
     bool isEmpty() const { return count == 0; }
     bool isFull() const { return count == CAP; }
 
@@ -114,6 +121,8 @@ public:
             cout << "  " << i + 1 << ". " << c.name << " (party of " << c.partySize << ")\n";
         }
     }
+    KitchenQueue(const KitchenQueue&) = delete;
+    KitchenQueue& operator=(const KitchenQueue&) = delete;
 };
 
 //  kitchen staff 
@@ -134,6 +143,7 @@ public:
         while (c) { StaffNode* t = c; c = c->next; delete t; }
     }
 
+
     void addStaff(const string& name) {
         StaffNode* n = new StaffNode{name, NULL};
         if (!tail) { n->next = n; tail = n; current = n; }
@@ -153,6 +163,8 @@ public:
         do { cout << "  " << c->name << (c == current ? "  <- next on duty" : "") << "\n"; c = c->next; }
         while (c != tail->next);
     }
+    StaffRotation(const StaffRotation&) = delete;
+    StaffRotation& operator=(const StaffRotation&) = delete;
 };
 
 //  restaurant table map 
@@ -163,8 +175,12 @@ public:
     TableMap() { for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) adj[i][j] = false; }
 
     // table 0 = kitchen, tables 1..7
-    void connect(int a, int b) { adj[a][b] = adj[b][a] = true; }
-
+    void connect(int a, int b) 
+        {
+            if (a < 0 || a >= N || b < 0 || b >= N) 
+                return;   // ignore invalid tables
+            adj[a][b] = adj[b][a] = true;
+        }
     // BFS from kitchen: O(V^2) with adjacency matrix
     void distancesFromKitchen() const {
         int dist[N], q[N], f = 0, r = 0;
