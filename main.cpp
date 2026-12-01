@@ -175,13 +175,24 @@ int main() {
     MenuManager menu;
 
     if (!menu.loadFromFile(MENU_FILE)) {   // first run: add some sample items
-        menu.addItem("Zinger Burger", 450, "Food/Fast Food/Burger");
-        menu.addItem("Beef Burger", 550, "Food/Fast Food/Burger");
-        menu.addItem("Pepperoni Pizza", 1200, "Food/Fast Food/Pizza");
-        menu.addItem("Chicken Biryani", 400, "Food/Desi");
-        menu.addItem("Cola", 120, "Drinks/Cold Drinks");
-        menu.addItem("Green Tea", 100, "Drinks/Hot Drinks");
+        menu.addItem("Chicken Corn Soup", 800, "Food/Starter");
+        menu.addItem("Fish Crackers", 800, "Food/Starter");       
+        menu.addItem("Malai Botti Platter", 1000, "Food/Desi");
+        menu.addItem("Paye (Mutton)", 3000, "Food/Desi");
+        menu.addItem("Nihari (Beef)", 4000, "Food/Desi");
+        menu.addItem("Kabuli Pulao", 1500, "Food/Desi");
+        menu.addItem("Fish Karahi (Boneless)", 6500, "Food/Desi");
+        menu.addItem("Anda Shami Burger", 550, "Food/Fast Food/Burger");
+        menu.addItem("Chicken Biryani", 1500, "Food/Desi");
+        menu.addItem("Meethi Lassi (Ispecial)", 500, "Drinks/Cold Drinks");
+        menu.addItem("Peshwari Kehwa (Gudh)", 400, "Drinks/Hot Drinks");
         menu.addItem("Gulab Jamun", 150, "Desserts");
+        menu.addItem("Rabri", 350, "Desserts");
+        menu.addItem("Roghani Naan", 80, "Food/Desi");
+        menu.addItem("Roti", 100, "Food/Desi");
+        menu.addItem("Jalebi", 500, "Desserts");
+
+
     }
 
     menuManagementScreen(menu);
