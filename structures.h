@@ -6,7 +6,6 @@
 #include <string>
 #include <fstream>
 #include <iomanip>
-#include "structures.h"
 #include <sstream>
 #include <cstdlib>  
 using namespace std;
@@ -44,7 +43,8 @@ class KitchenQueue {
 public:
     KitchenQueue() : front(NULL), rear(NULL), count(0) {} //constructor
     ~KitchenQueue() { while (!isEmpty()) dequeue(); } //distructor
-
+    KitchenQueue(const KitchenQueue&) = delete;
+    KitchenQueue& operator=(const KitchenQueue&) = delete;
     bool isEmpty() const { return front == NULL; }
     int size() const { return count; }
 
@@ -91,7 +91,6 @@ class WaitingList {
     int front, rear, count;
 public:
     WaitingList() : front(0), rear(-1), count(0) {} // constructor
-    ~KitchenQueue() { while (!isEmpty()) dequeue(); } // destructor
     bool isEmpty() const { return count == 0; }
     bool isFull() const { return count == CAP; }
 
@@ -121,8 +120,6 @@ public:
             cout << "  " << i + 1 << ". " << c.name << " (party of " << c.partySize << ")\n";
         }
     }
-    KitchenQueue(const KitchenQueue&) = delete;
-    KitchenQueue& operator=(const KitchenQueue&) = delete;
 };
 
 //  kitchen staff 
