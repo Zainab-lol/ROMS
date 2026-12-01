@@ -3,6 +3,12 @@
 #define REPORT_H
 
 #include "structures.h"
+#include <iostream>
+#include <fstream>
+#include <iomanip>
+#include <cstdlib>   
+#include <string>
+#include <sstream>
 #include <sstream>
 
 struct SaleItem {
@@ -24,22 +30,37 @@ public:
     SalesReport() : n(0) {}
 
     // Add a sale to the in-memory totals: O(n)
-    void addSale(const string& name, int qty, double price) {
+    void addSale(const string& name, int qty, double price) 
+    {
         int i = find(name);
-        if (i == -1) {
-            if (n == MAX) return;
+        if (i == -1) 
+        {
+            if (n == MAX) return false;
             items[n++] = {name, qty, qty * price};
-        } else {
+        } 
+        else 
+        {
             items[i].qtySold += qty;
             items[i].revenue += qty * price;
         }
+        return true;
     }
 
     // Append one sale line to sales.txt: O(1)
-    static void saveSale(const string& file, const Order& o) {
+    static void saveSale(const string& file, const Order& o) 
+    {
         ofstream out(file.c_str(), ios::app);
-        if (!out) { cout << "Could not open " << file << "\n"; return; }
-        out << o.item << "," << o.qty << "," << o.price << "\n";
+        if (!out)
+        {
+            cout << "Could not open " << file << endl; 
+            return; 
+        }
+    string safeName = o.item;
+    for (size_t i = 0; i < safeName.size(); i++)
+        if (safeName[i] == ',') 
+            safeName[i] = ' ';
+
+    out << safeName << "," << o.qty << "," << fixed << setprecision(2) << o.price << "\n"
     }
 
     // Read sales.txt into totals: O(L * n), L = lines in file
@@ -52,8 +73,15 @@ public:
             stringstream ss(line);
             string name, q, p;
             if (getline(ss, name, ',') && getline(ss, q, ',') && getline(ss, p, ','))
-                addSale(name, atoi(q.c_str()), atof(p.c_str()));
+                if (!addSale(name, atoi(q.c_str()), atof(p.c_str())))
+                {
+                    if (!addSale(name, atoi(q.c_str()), atof(p.c_str())))
+                        dropped++;
+                }
         }
+        if (dropped > 0)
+        cout << "Warning: report full (" << MAX << " items), "
+             << dropped << " sale(s) not counted.\n";
     }
 
     // Bubble sort, most sold first: O(n^2) worst/average, O(n) best (already sorted)
