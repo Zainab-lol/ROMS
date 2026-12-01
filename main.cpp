@@ -1,7 +1,7 @@
-// main.cpp - Kitchen, Reports & Documentation module
-// Compile: g++ -std=c++11 main.cpp -o kitchen
 #include "structures.h"
 #include "report.h"
+#include "menu.h"
+#include "menu_ui.h"
 #include <cstdlib>
 #include <limits>
 
@@ -19,6 +19,19 @@ int readInt(const string& prompt) {
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     return x;
 }
+
+double readDouble(const string& prompt) {
+    double x;
+    cout << prompt;
+    while (!(cin >> x) || x < 0) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a valid number: ";
+    }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    return x;
+}
+
 string readLine(const string& prompt) {
     string s;
     cout << prompt;
@@ -55,6 +68,16 @@ int main() {
     map.connect(2, 4); map.connect(3, 5); map.connect(4, 6); map.connect(5, 7);
 
     int choice;
+    MenuManager menu;
+    if (!menu.loadFromFile(MENU_FILE)) {   // first run: sample items
+        menu.addItem("Zinger Burger", 450, "Food/Fast Food/Burger");
+        menu.addItem("Beef Burger", 550, "Food/Fast Food/Burger");
+        menu.addItem("Pepperoni Pizza", 1200, "Food/Fast Food/Pizza");
+        menu.addItem("Chicken Biryani", 400, "Food/Desi");
+        menu.addItem("Cola", 120, "Drinks/Cold Drinks");
+        menu.addItem("Green Tea", 100, "Drinks/Hot Drinks");
+        menu.addItem("Gulab Jamun", 150, "Desserts");
+    }
     do {
         cout << "\n===== KITCHEN & REPORTS =====\n"
              << "1.  Add order to kitchen queue\n"
@@ -69,6 +92,7 @@ int main() {
              << "10. Show kitchen staff rotation / next on duty\n"
              << "11. Daily sales report (most sold first)\n"
              << "12. Table map: distance from kitchen\n"
+             << "13. Menu management\n"
              << "0.  Exit\n";
         choice = readInt("Choice: ");
 
@@ -78,8 +102,8 @@ int main() {
             o.table = readInt("Table number: ");
             o.item = readLine("Item name: ");
             o.qty = readInt("Quantity: ");
-            cout << "Price per item: ";
-            cin >> o.price; cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            o.price = readDouble("Price per item: ");
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             o.status = PENDING;
             kitchen.enqueue(o);
             cout << "Order #" << o.id << " added (Pending).\n";
@@ -138,11 +162,14 @@ int main() {
             r.sortByQty();
             r.print();
         }
-        else if (choice == 12) { map.distancesFromKitchen(); }
+        else if (choice == 12) { map.distancesFromKitchen();}
+        else if (choice == 13) { menuManagementScreen(menu); }
         else if (choice != 0) cout << "Invalid choice.\n";
     } while (choice != 0);
 
-    cout << "Goodbye.\n";
+    menu.saveToFile(MENU_FILE);
+    cout << "Menu saved. Goodbye.\n";
+    return 0;
 
 
     MenuManager menu;
