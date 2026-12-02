@@ -36,7 +36,13 @@ public:
 class CustomerOrder {
 private:                   
     BillItemNode* head;       
-    BillItemNode* tail;      
+    BillItemNode* tail;     
+
+ double totalFrom(BillItemNode* node) {
+        if (node == nullptr) return 0;     // base case: no node left, nothing to add
+        return node->price * node->qty     // this node's cost
+               + totalFrom(node->next);    // recursive call: total of the REST of the list
+    }
 
 public:
 
@@ -76,6 +82,12 @@ public:
             cur = cur->next;        // move to the next node
         }
     }
+
+ double getTotal() {
+        return totalFrom(head);            // start the recursion at the first node
+    }
+
+
 
     // ---------- Destructor: runs automatically when the Order is destroyed ----------
     // to avoid memory leak
