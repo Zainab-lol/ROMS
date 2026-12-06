@@ -30,6 +30,17 @@ public:
     }
 };
 
+// One box of the undo stack. It remembers WHICH order node was added.
+class UndoNode {
+public:
+    BillItemNode* item;   // the order node this entry points to
+    UndoNode* next;       // the entry below it in the stack
+    UndoNode(BillItemNode* i, UndoNode* n) {
+        item = i;
+        next = n;
+    }
+};
+
 // rates are named constants so they are easy to change in one place
 const double TAX_RATE = 0.10;        // 10% tax
 const double DISCOUNT_RATE = 0.05;   // 5% discount
@@ -40,7 +51,8 @@ const double DISCOUNT_RATE = 0.05;   // 5% discount
 class CustomerOrder {
 private:                   
     BillItemNode* head;       
-    BillItemNode* tail;     
+    BillItemNode* tail; 
+    UndoNode* undoTop;   // top of the stack (nullptr = stack is empty)
 
  double totalFrom(BillItemNode* node) {
         if (node == nullptr) return 0;     // base case: no node left, nothing to add
@@ -53,6 +65,7 @@ public:
     CustomerOrder() {
         head = nullptr;
         tail = nullptr;
+         undoTop = nullptr;
     }
 
    //Copying would make two orders share the same nodes and delete them twice, so I disabled copying
@@ -74,6 +87,7 @@ public:
                                     
             tail = node;            // the new node is now the last one
         }
+         undoTop = new UndoNode(node, undoTop);   // push: new entry becomes the top. O(1)
     }
 
     // ---------- display: print every item ----------
@@ -118,7 +132,28 @@ public:
         cout << "  TOTAL:       " << getGrandTotal() << "\n";
     }
 
+    // ---------- undoLast: remove the most recently added item ----------
+    // Time: O(n), because in a singly linked list we must walk to find the node BEFORE it
+    bool undoLast() {
+        if (undoTop == nullptr) return false;      // nothing to undo
 
+        UndoNode* top = undoTop;                   // pop: take the top entry off the stack
+        undoTop = top->next;
+        BillItemNode* target = top->item;          // the order node we must remove
+        delete top;                                // free the stack entry
+
+        if (head == target) {                      // target is the first node
+            head = target->next;
+            if (tail == target) tail = nullptr;    // it was the only node
+        } else {
+            BillItemNode* prev = head;
+            while (prev->next != target) prev = prev->next;   // find the node before it
+            prev->next = target->next;             // skip over target
+            if (tail == target) tail = prev;       // prev is the new last node
+        }
+        delete target;                             // free the removed item
+        return true;
+    }
 
     // ---------- Destructor: runs automatically when the Order is destroyed ----------
     // to avoid memory leak
@@ -131,6 +166,11 @@ public:
                                           // because after delete we can't read cur->next
             delete cur;                   // free this node's memory
             cur = nxt;                    // move on to the saved next node
+        }
+        while (undoTop != nullptr) {
+        UndoNode* nxt = undoTop->next;
+        delete undoTop;
+        undoTop = nxt;
         }
     }
 };
