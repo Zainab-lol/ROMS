@@ -30,6 +30,10 @@ public:
     }
 };
 
+// rates are named constants so they are easy to change in one place
+const double TAX_RATE = 0.10;        // 10% tax
+const double DISCOUNT_RATE = 0.05;   // 5% discount
+
 // =====================================================
 // Order: the whole linked list (the full order of one customer).
 // =====================================================
@@ -85,6 +89,33 @@ public:
 
  double getTotal() {
         return totalFrom(head);            // start the recursion at the first node
+    }
+
+    // discount amount = subtotal x discount rate. Time: O(n) (because of getTotal)
+    double getDiscount() {
+        return getTotal() * DISCOUNT_RATE;
+    }
+
+    // tax is charged on the amount AFTER the discount. Time: O(n)
+    double getTax() {
+        return (getTotal() - getDiscount()) * TAX_RATE;
+    }
+
+    // final amount the customer pays. Time: O(n)
+    double getGrandTotal() {
+        return getTotal() - getDiscount() + getTax();
+    }
+
+    // prints the whole bill. Time: O(n)
+    void printBill() {
+        cout << "\n  ===== BILL =====\n";
+        display();                                   // reuse the display function
+        cout << fixed << setprecision(2);            // always show 2 decimal places
+        cout << "  ------------------\n";
+        cout << "  Subtotal:    " << getTotal() << "\n";
+        cout << "  Discount:   -" << getDiscount() << "\n";
+        cout << "  Tax:        +" << getTax() << "\n";
+        cout << "  TOTAL:       " << getGrandTotal() << "\n";
     }
 
 
