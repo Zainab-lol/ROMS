@@ -14,5 +14,6 @@ int main() {          // main() is where every C++ program starts running
 
     order.display();                  // print every item in the order
     cout << "  Total: " << order.getTotal() << endl;   // expect 1020
+        order.printBill();
     return 0;                         // 0 means "the program finished fine"
 }
