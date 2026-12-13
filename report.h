@@ -9,7 +9,7 @@
 #include <cstdlib>   
 #include <string>
 #include <sstream>
-#include <sstream>
+
 
 struct SaleItem {
     string name;
@@ -30,7 +30,7 @@ public:
     SalesReport() : n(0) {}
 
     // Add a sale to the in-memory totals: O(n)
-    void addSale(const string& name, int qty, double price) 
+    bool addSale(const string& name, int qty, double price) 
     {
         int i = find(name);
         if (i == -1) 
@@ -60,12 +60,11 @@ public:
         if (safeName[i] == ',') 
             safeName[i] = ' ';
 
-    out << safeName << "," << o.qty << "," << fixed << setprecision(2) << o.price << "\n"
+    out << safeName << "," << o.qty << "," << fixed << setprecision(2) << o.price << "\n";
     }
 
     // Read sales.txt into totals: O(L * n), L = lines in file
     void loadFromFile(const string& file) {
-        n = 0;
         ifstream in(file.c_str());
         if (!in) return;   // no file yet = no sales yet
         string line;
@@ -74,10 +73,8 @@ public:
             string name, q, p;
             if (getline(ss, name, ',') && getline(ss, q, ',') && getline(ss, p, ','))
                 if (!addSale(name, atoi(q.c_str()), atof(p.c_str())))
-                {
-                    if (!addSale(name, atoi(q.c_str()), atof(p.c_str())))
                         dropped++;
-                }
+                
         }
         if (dropped > 0)
         cout << "Warning: report full (" << MAX << " items), "

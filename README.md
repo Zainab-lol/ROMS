@@ -149,6 +149,10 @@ n = number of items in the current order, M = number of menu items.
 | display | O(n) | O(1) |
 | destructor (delete every node) | O(n) | O(1) |
 | addFromMenu (linear search in the menu, then addItem) | O(M) | O(1) |
+| getDiscount, getTax, getGrandTotal | O(n) | O(n) |
+| printBill | O(n) | O(n) |
+| addItem push onto undo stack | O(1) | O(1) |
+| undoLast (pop + remove node) | O(n) | O(1) |
 
 Each node copies the item's id, name and price from the menu, so old orders keep the price the customer paid.
 

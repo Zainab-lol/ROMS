@@ -13,5 +13,10 @@ int main() {          // main() is where every C++ program starts running
     addFromMenu(order, menu, 2, 1);   // item ID 2 (Cola), quantity 1
 
     order.display();                  // print every item in the order
+    cout << "  Total: " << order.getTotal() << endl;   // expect 1020
+        order.printBill();
+        order.undoLast();                         // removes the Cola (added last)
+    cout << "\n  After undo:\n";
+    order.display();                          // should show only the Burger
     return 0;                         // 0 means "the program finished fine"
 }
