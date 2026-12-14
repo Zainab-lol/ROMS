@@ -67,6 +67,7 @@ public:
     void loadFromFile(const string& file) {
         ifstream in(file.c_str());
         if (!in) return;   // no file yet = no sales yet
+        int dropped = 0;
         string line;
         while (getline(in, line)) {
             stringstream ss(line);
