@@ -101,6 +101,18 @@ public:
         }
     }
 
+    // builds one line of text like "Zinger Burger x2; Cola x1". Time: O(n)
+    string summary() {
+        string s;
+        BillItemNode* cur = head;
+        while (cur != nullptr) {
+            if (!s.empty()) s += "; ";                       // separator between items
+            s += cur->name + " x" + to_string(cur->qty);     // to_string turns a number into text
+            cur = cur->next;
+        }
+        return s;
+    }
+
  double getTotal() {
         return totalFrom(head);            // start the recursion at the first node
     }
@@ -175,6 +187,114 @@ public:
     }
 };
 
+// One box of the history list: one finished order.
+class HistoryNode {
+public:
+    int orderId;
+    string summary;       // text summary of the items
+    double total;         // grand total the customer paid
+    HistoryNode* prev;    // the older order (nullptr for the first)
+    HistoryNode* next;    // the newer order (nullptr for the last)
+    HistoryNode(int id, string s, double t) {
+        orderId = id; summary = s; total = t;
+        prev = nullptr; next = nullptr;
+    }
+};
+
+class OrderHistory {
+private:
+    HistoryNode* head;      // oldest order
+    HistoryNode* tail;      // newest order
+    HistoryNode* current;   // the order we are looking at now
+    int nextId;             // order numbers go 1, 2, 3...
+
+public:
+    OrderHistory() { head = nullptr; tail = nullptr; current = nullptr; nextId = 1; }
+
+    OrderHistory(const OrderHistory&) = delete;             // same reason as CustomerOrder
+    OrderHistory& operator=(const OrderHistory&) = delete;
+
+    // save a finished order at the end. Time: O(n) for the summary and total, O(1) to link
+    void addOrder(CustomerOrder& order) {
+        HistoryNode* node = new HistoryNode(nextId++, order.summary(), order.getGrandTotal());
+        if (head == nullptr) {
+            head = tail = node;
+        } else {
+            tail->next = node;     // old last points forward to the new node
+            node->prev = tail;     // new node points backward to the old last
+            tail = node;
+        }
+        current = tail;            // we start by looking at the newest order
+    }
+
+    // move to the older order. Time: O(1)
+    bool back() {
+        if (current == nullptr || current->prev == nullptr) return false;   // already at the first
+        current = current->prev;
+        return true;
+    }
+
+    // move to the newer order. Time: O(1)
+    bool forward() {
+        if (current == nullptr || current->next == nullptr) return false;   // already at the last
+        current = current->next;
+        return true;
+    }
+
+    // print the order we are looking at. Time: O(1)
+    void showCurrent() {
+        if (current == nullptr) { cout << "  (no past orders)\n"; return; }
+        cout << "  Order #" << current->orderId << ": " << current->summary
+             << " | total " << current->total << "\n";
+    }
+
+    // write every order to the file, one line each. Time: O(n)
+    bool saveToFile(const string& file) {
+        ofstream out(file.c_str());                       // ofstream = writes into a file
+        if (!out) { cout << "Could not open " << file << "\n"; return false; }
+        HistoryNode* cur = head;
+        while (cur != nullptr) {
+            out << cur->orderId << "," << cur->total << "," << cur->summary << "\n";
+            cur = cur->next;
+        }
+        return true;
+    }
+
+    // read the file back and rebuild the list. Time: O(L), L = number of lines
+    bool loadFromFile(const string& file) {
+        ifstream in(file.c_str());                        // ifstream = reads from a file
+        if (!in) return false;                            // no file yet = no history
+        string line;
+        while (getline(in, line)) {                       // one line = one order
+            stringstream ss(line);
+            string id, total, summary;
+            if (getline(ss, id, ',') && getline(ss, total, ',') && getline(ss, summary)) {
+                HistoryNode* node = new HistoryNode(atoi(id.c_str()), summary, atof(total.c_str()));
+                if (head == nullptr) {
+                    head = tail = node;
+                } else {
+                    tail->next = node;
+                    node->prev = tail;
+                    tail = node;
+                }
+                if (node->orderId >= nextId) nextId = node->orderId + 1;   // keep ids growing
+            }
+        }
+        current = tail;                                   // start at the newest order
+        return true;
+    }
+
+    // free every node. Time: O(n)
+    ~OrderHistory() {
+        HistoryNode* cur = head;
+        while (cur != nullptr) {
+            HistoryNode* nxt = cur->next;
+            delete cur;
+            cur = nxt;
+        }
+    }
+};
+
 // =====================================================
 // addFromMenu: connects my Order to Mariam's menu.
 // Returns true if the item was found and added, false otherwise.
@@ -193,4 +313,4 @@ bool addFromMenu(CustomerOrder& order, MenuManager& menu, int itemId, int qty) {
     return true;                             // successssss
 }
 
-#endif   // end of the include guard
+#endif   // end of the include
