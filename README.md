@@ -31,6 +31,7 @@ g++ -std=c++11 main.cpp -o kitchen
 | `login.h` | Login interface and role handling |
 | `login.cpp` | Login implementation |
 
+
 ## Order status flow
 `Pending → Preparing → Ready → Served`
 
@@ -154,6 +155,13 @@ n = number of items in the current order, M = number of menu items.
 | printBill | O(n) | O(n) |
 | addItem push onto undo stack | O(1) | O(1) |
 | undoLast (pop + remove node) | O(n) | O(1) |
+| addItem (push onto undo stack) | O(1) | O(1) |
+| undoLast (pop + remove node) | O(n) | O(1) |
+| summary (text of the order) | O(n) | O(n) |
+| OrderHistory addOrder | O(n) | O(n) |
+| back / forward / showCurrent | O(1) | O(1) |
+| saveToFile (orders.txt) | O(n) | O(1) |
+| loadFromFile (orders.txt) | O(L) | O(n) |
 
 Each node copies the item's id, name and price from the menu, so old orders keep the price the customer paid.
 
