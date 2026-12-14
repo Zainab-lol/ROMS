@@ -19,4 +19,12 @@ int main() {          // main() is where every C++ program starts running
     cout << "\n  After undo:\n";
     order.display();                          // should show only the Burger
     return 0;                         // 0 means "the program finished fine"
+        history.saveToFile("orders.txt");         // creates orders.txt in the folder
+
+    OrderHistory loaded;
+    loaded.loadFromFile("orders.txt");        // rebuild from the file
+    cout << "\n  Loaded from file:\n";
+    loaded.showCurrent();                     // should show the newest order
+    loaded.back();
+    loaded.showCurrent();                     // the older order
 }
