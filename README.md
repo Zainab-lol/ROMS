@@ -2,7 +2,7 @@
 DSA group project 
 Zainab Fatima - 2025893
 Zarghoon Shaukat - 2025906
-Maraim Manan - 2025385 
+Mariam Manan - 2025385 
 Ahmed Ali - 2025078
 
 # Restaurant Management System: Kitchen, Reports & Documentation
@@ -25,10 +25,11 @@ g++ -std=c++11 main.cpp -o kitchen
 | `sales.txt` | Created automatically when an order is served (`item,qty,price`) |
 | `menu.h` | Menu management: item array, searching, sorting, category tree, `menu.txt` file handling |
 | `menu_ui.h` | Menu-driven screen for menu management (`menuManagementScreen`) |
-| `menu_demo.cpp` | Standalone test program for the menu module |
 | `menu.txt` | Created when the menu is saved (`id,name,price,category`) |
-| `orders.h` | Orders and billing: current order as a linked list (more parts coming) |
+| `orders.h` | Orders and billing: linked list order with stack|
 | `orders_demo.cpp` | Standalone test program for the orders module |
+| `login.h` | Login interface and role handling |
+| `login.cpp` | Login implementation |
 
 ## Order status flow
 `Pending → Preparing → Ready → Served`
@@ -79,12 +80,12 @@ The circular array reuses freed slots using `(index + 1) % CAP`, so nothing is s
 | BFS distance from kitchen | O(V²) | O(V) |
 
 ## Menu Management (Mariam)
-
-Build and run the standalone version:
-```bash
-g++ -std=c++11 menu_demo.cpp -o menu
-./menu
-```
++
++The menu is available through option **13** in the main program:
++```bash
++g++ -std=c++11 main.cpp -o kitchen
++./kitchen
++```
 
 n = number of menu items, V = number of categories, L = lines in `menu.txt`.
 
@@ -159,7 +160,7 @@ Each node copies the item's id, name and price from the menu, so old orders keep
 ## Notes
 - Bubble sort is used because it is covered in the course; it is fine for a small menu.
 - The graph and circular linked list are the optional parts from the task list.
-- Capacity limits: waiting list 10, active orders 50, menu items in report 100.
+- Capacity limits: waiting list 10, active orders 50, menu items 100, unique report items 100.
 - Menu capacity limit: 100 items. Commas in item names and categories are replaced with spaces so `menu.txt` stays valid.
 - Three sorting algorithms are included (bubble, insertion, merge) so their speeds can be compared.
 - Binary search by ID works because new IDs always increase, so the array stays sorted by ID after adding items.
