@@ -80,7 +80,7 @@ public:
 };
 
 // waiting list 
-struct Customer {
+struct WaitingCustomer {
     string name;
     int partySize;
 };
@@ -95,7 +95,7 @@ public:
     bool isFull() const { return count == CAP; }
 
 
-    bool enqueue(const Customer& c) {
+    bool enqueue(const WaitingCustomer& c) {
         if (isFull()) return false;
         rear = (rear + 1) % CAP;
         arr[rear] = c;
@@ -104,7 +104,7 @@ public:
     }
 
    
-    bool dequeue(Customer& out) {
+    bool dequeue(WaitingCustomer& out) {
         if (isEmpty()) return false;
         out = arr[front];
         front = (front + 1) % CAP;
@@ -116,7 +116,7 @@ public:
     void display() const {
         if (isEmpty()) { cout << "  (waiting list empty)\n"; return; }
         for (int i = 0; i < count; i++) {
-            const Customer& c = arr[(front + i) % CAP];
+            const WaitingCustomer& c = arr[(front + i) % CAP];
             cout << "  " << i + 1 << ". " << c.name << " (party of " << c.partySize << ")\n";
         }
     }
