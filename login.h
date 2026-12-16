@@ -2,7 +2,7 @@
 #define LOGIN_H
 
 #include <string>
-#include "User.h"
+#include "user.h"
 using namespace std;
 
 // ---------- small input helpers (used by main.cpp too) ----------

@@ -1,4 +1,4 @@
-#include "User.h"
+#include "user.h"
 #include <iostream>
 #include <iomanip>
 #include <fstream>
