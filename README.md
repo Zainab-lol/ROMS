@@ -10,11 +10,15 @@ Ahmed Ali - 2025078
 Part of the group Data Structures project (CS221). This module covers the kitchen
 order flow, waiting list, staff rotation, sales reporting, and documentation.
 
-## Build & run
+## Build & run 
 ```bash
-g++ -std=c++11 main.cpp -o kitchen
-./kitchen
+g++ -std=c++11 -Wall main.cpp login.cpp user.cpp menu_management.cpp orders_demo.cpp -o roms
+./roms
 ```
+On Windows run `roms.exe`. First run creates the accounts `admin/admin123`,
+`cashier/cash123` and `kitchen/cook123`. Customers can register from the start screen.
+Each role (Admin, Customer, Cashier, Kitchen) gets its own menu.
+
 
 ## Files
 | File | Purpose |
@@ -25,11 +29,12 @@ g++ -std=c++11 main.cpp -o kitchen
 | `sales.txt` | Created automatically when an order is served (`item,qty,price`) |
 | `menu.h` | Menu management: item array, searching, sorting, category tree, `menu.txt` file handling |
 | `menu_ui.h` | Menu-driven screen for menu management (`menuManagementScreen`) |
+| `user.h` / `user.cpp` | User classes (Admin, Customer, Cashier, KitchenStaff) and `users.txt` |
+| `login.h` / `login.cpp` | Login, register, logout, safe input helpers |
+| `menu_management.h` / `.cpp` | Second menu module (`mm::Menu`): edit item, named category tree, `menu_items.txt` + `categories.txt` |
 | `menu.txt` | Created when the menu is saved (`id,name,price,category`) |
-| `orders.h` | Orders and billing: linked list order with stack|
+| `orders.h` | Orders and billing: current order as a linked list (more parts coming) |
 | `orders_demo.cpp` | Standalone test program for the orders module |
-| `login.h` | Login interface and role handling |
-| `login.cpp` | Login implementation |
 
 
 ## Order status flow
@@ -80,14 +85,7 @@ The circular array reuses freed slots using `(index + 1) % CAP`, so nothing is s
 | connect two tables | O(1) | O(V²) |
 | BFS distance from kitchen | O(V²) | O(V) |
 
-## Menu Management (Mariam)
-+
-+The menu is available through option **13** in the main program:
-+```bash
-+g++ -std=c++11 main.cpp -o kitchen
-+./kitchen
-+```
-
+## Menu Management 
 n = number of menu items, V = number of categories, L = lines in `menu.txt`.
 
 ### 6. Menu items (array, capacity 100)
@@ -134,17 +132,13 @@ d = depth of the path, c = children per node.
 Each line is `id,name,price,category path`. The category tree is rebuilt from the paths when the file is loaded.
 
 
-## Orders and Billing (Zarghoon)
-
-Build and run the standalone version:
-```bash
-g++ -std=c++11 orders_demo.cpp -o orders
-./orders
-```
+## Orders and Billing 
 
 n = number of items in the current order, M = number of menu items.
 
 ### 11. Current order (singly linked list with head and tail pointers)
+| Operation | Time | Space |
+|-----------|------|-------|
 | Operation | Time | Space |
 |-----------|------|-------|
 | addItem (add at the end using tail) | O(1) | O(1) |
@@ -155,20 +149,13 @@ n = number of items in the current order, M = number of menu items.
 | printBill | O(n) | O(n) |
 | addItem push onto undo stack | O(1) | O(1) |
 | undoLast (pop + remove node) | O(n) | O(1) |
-| addItem (push onto undo stack) | O(1) | O(1) |
-| undoLast (pop + remove node) | O(n) | O(1) |
-| summary (text of the order) | O(n) | O(n) |
-| OrderHistory addOrder | O(n) | O(n) |
-| back / forward / showCurrent | O(1) | O(1) |
-| saveToFile (orders.txt) | O(n) | O(1) |
-| loadFromFile (orders.txt) | O(L) | O(n) |
 
 Each node copies the item's id, name and price from the menu, so old orders keep the price the customer paid.
 
 ## Notes
 - Bubble sort is used because it is covered in the course; it is fine for a small menu.
 - The graph and circular linked list are the optional parts from the task list.
-- Capacity limits: waiting list 10, active orders 50, menu items 100, unique report items 100.
+- Capacity limits: waiting list 10, active orders 50, menu items in report 100.
 - Menu capacity limit: 100 items. Commas in item names and categories are replaced with spaces so `menu.txt` stays valid.
 - Three sorting algorithms are included (bubble, insertion, merge) so their speeds can be compared.
 - Binary search by ID works because new IDs always increase, so the array stays sorted by ID after adding items.
