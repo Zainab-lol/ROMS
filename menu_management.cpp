@@ -1,10 +1,10 @@
-#include "Menu.h"
+#include "menu_management.h"
 #include <iostream>
 #include <fstream>
 #include <sstream>
 #include <iomanip>
 using namespace std;
-
+namespace mm {
 // ================= Constructor / Destructor =================
 Menu::Menu() {
     count = 0;
@@ -319,3 +319,4 @@ bool Menu::loadFromFile(string menuFile, string categoryFile) {
     in.close();
     return true;
 }
+} // namespace mm
