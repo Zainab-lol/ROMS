@@ -3,38 +3,15 @@
 #define MENU_UI_H
 
 #include "menu.h"
-#include <limits>
+#include "login.h"   // readInt, readDouble, readLine
 
 const string MENU_FILE = "menu.txt";
 
-inline int menuReadInt(const string& prompt) {
-    int x;
-    cout << prompt;
-    while (!(cin >> x)) {
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Enter a number: ";
-    }
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    return x;
-}
-inline double menuReadDouble(const string& prompt) {
-    double x;
-    cout << prompt;
-    while (!(cin >> x)) {
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Enter a number: ";
-    }
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    return x;
-}
-inline string menuReadLine(const string& prompt) {
-    string s;
-    cout << prompt;
-    getline(cin, s);
-    return s;
-}
+// The input helpers now come from login.h (readInt / readDouble / readLine),
+// so the whole program reads input the same safe way (one full line at a time).
+inline int    menuReadInt(const string& prompt)    { return readInt(prompt); }
+inline double menuReadDouble(const string& prompt) { return readDouble(prompt); }
+inline string menuReadLine(const string& prompt)   { return readLine(prompt); }
 
 inline SortKey askSortKey() {
     int k = menuReadInt("Sort by (1 = price, 2 = name): ");
