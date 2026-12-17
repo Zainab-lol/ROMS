@@ -7,8 +7,8 @@
 
 const string MENU_FILE = "menu.txt";
 
-// The input helpers now come from login.h (readInt / readDouble / readLine),
-// so the whole program reads input the same safe way (one full line at a time).
+// These functions use the input code from login.h,
+// so wrong input (like letters instead of a number) is handled the same way everywhere.
 inline int    menuReadInt(const string& prompt)    { return readInt(prompt); }
 inline double menuReadDouble(const string& prompt) { return readDouble(prompt); }
 inline string menuReadLine(const string& prompt)   { return readLine(prompt); }
