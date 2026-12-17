@@ -139,8 +139,6 @@ n = number of items in the current order, M = number of menu items.
 ### 11. Current order (singly linked list with head and tail pointers)
 | Operation | Time | Space |
 |-----------|------|-------|
-| Operation | Time | Space |
-|-----------|------|-------|
 | addItem (add at the end using tail) | O(1) | O(1) |
 | display | O(n) | O(1) |
 | destructor (delete every node) | O(n) | O(1) |
