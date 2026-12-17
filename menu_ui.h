@@ -1,5 +1,4 @@
 // menu_ui.h - menu-driven screen for Menu Management (Member: Mariam)
-// Ahmed: call menuManagementScreen(menu) from the Admin menu in main.cpp.
 #ifndef MENU_UI_H
 #define MENU_UI_H
 
