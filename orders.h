@@ -90,6 +90,27 @@ public:
          undoTop = new UndoNode(node, undoTop);   // push: new entry becomes the top. O(1)
     }
 
+    bool isEmpty() const { return head == nullptr; }
+
+    // ---------- sendToKitchen: copy every item into the kitchen queue ----------
+    // Each item becomes one kitchen Order (status Pending). Time: O(n)
+    // nextOrderId is a reference so the caller's counter really moves forward.
+    int sendToKitchen(KitchenQueue& kitchen, int table, int& nextOrderId) const {
+        int sent = 0;
+        for (BillItemNode* cur = head; cur != nullptr; cur = cur->next) {
+            Order o;
+            o.id = nextOrderId++;
+            o.table = table;
+            o.item = cur->name;
+            o.qty = cur->qty;
+            o.price = cur->price;
+            o.status = PENDING;
+            kitchen.enqueue(o);
+            sent++;
+        }
+        return sent;
+    }
+
     // ---------- display: print every item ----------
     // Time: O(n) we visit every node
     void display() {
@@ -302,7 +323,7 @@ public:
 // =====================================================
 // "Order&" and "MenuManager&" are references: the function works on the REAL objects,
 // not copies. That is why the order really gets the new item.
-bool addFromMenu(CustomerOrder& order, MenuManager& menu, int itemId, int qty) {
+inline bool addFromMenu(CustomerOrder& order, MenuManager& menu, int itemId, int qty) {
     int i = menu.linearSearchById(itemId);   // position of the item in mariams array, or -1 if not found
   
     if (i == -1 || qty <= 0) return false;   // item doesn't exist or quantity is invalid: stop here
@@ -313,4 +334,7 @@ bool addFromMenu(CustomerOrder& order, MenuManager& menu, int itemId, int qty) {
     return true;                             // successssss
 }
 
-#endif   // end of the include
+// Demo from orders_demo.cpp (Admin menu -> "Run orders demo")
+void runOrdersDemo();
+
+#endif   // end of the include guard
