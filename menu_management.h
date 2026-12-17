@@ -1,10 +1,10 @@
-#ifndef MENU_H
-#define MENU_H
+#ifndef MENU_MANAGEMENT_H
+#define MENU_MANAGEMENT_H
 
 #include <string>
 #include <fstream>
 using namespace std;
-
+namespace mm {
 const int MAX_ITEMS = 100;
 const int MAX_CHILDREN = 10;
 
@@ -83,4 +83,5 @@ public:
     bool loadFromFile(string menuFile, string categoryFile);
 };
 
+}// namespace mm
 #endif
