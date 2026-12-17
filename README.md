@@ -33,8 +33,9 @@ Each role (Admin, Customer, Cashier, Kitchen) gets its own menu.
 | `login.h` / `login.cpp` | Login, register, logout, safe input helpers |
 | `menu_management.h` / `.cpp` | Second menu module (`mm::Menu`): edit item, named category tree, `menu_items.txt` + `categories.txt` |
 | `menu.txt` | Created when the menu is saved (`id,name,price,category`) |
-| `orders.h` | Orders and billing: current order as a linked list (more parts coming) |
-| `orders_demo.cpp` | Standalone test program for the orders module |
+| `orders.h` | Orders and billing: current order (linked list), recursive total, tax/discount, bill, undo stack, order history (doubly linked list), `orders.txt` file handling, send to kitchen |
+| `orders_demo.cpp` | Demo of the orders module. Runs from the Admin menu, or on its own with `-DORDERS_DEMO_STANDALONE` |
+| `orders.txt` | Created when order history is saved (`orderId,total,summary`) |
 
 
 ## Order status flow
@@ -132,23 +133,61 @@ d = depth of the path, c = children per node.
 Each line is `id,name,price,category path`. The category tree is rebuilt from the paths when the file is loaded.
 
 
-## Orders and Billing 
+## Orders and Billing (Zarghoon)
 
-n = number of items in the current order, M = number of menu items.
+Build and run the demo on its own:
+```bash
+g++ -std=c++11 -DORDERS_DEMO_STANDALONE orders_demo.cpp -o orders
+./orders
+```
+
+In the full program the demo runs from the Admin menu ("Run orders demo").
+
+n = number of items in the current order, M = number of menu items, H = number of orders in the history, L = lines in `orders.txt`.
+
+Class names are `CustomerOrder` and `BillItemNode` because `structures.h` already uses `Order` and `OrderNode` for the kitchen queue.
 
 ### 11. Current order (singly linked list with head and tail pointers)
 | Operation | Time | Space |
 |-----------|------|-------|
 | addItem (add at the end using tail) | O(1) | O(1) |
 | display | O(n) | O(1) |
+| summary (text of the order) | O(n) | O(n) |
 | destructor (delete every node) | O(n) | O(1) |
 | addFromMenu (linear search in the menu, then addItem) | O(M) | O(1) |
-| getDiscount, getTax, getGrandTotal | O(n) | O(n) |
-| printBill | O(n) | O(n) |
-| addItem push onto undo stack | O(1) | O(1) |
-| undoLast (pop + remove node) | O(n) | O(1) |
+| sendToKitchen (one kitchen order per item) | O(n) | O(1) |
 
 Each node copies the item's id, name and price from the menu, so old orders keep the price the customer paid.
+
+### 12. Bill (recursion)
+| Operation | Time | Space |
+|-----------|------|-------|
+| getTotal (recursive sum, base case = end of list) | O(n) | O(n) call stack |
+| getDiscount, getTax, getGrandTotal | O(n) | O(n) call stack |
+| printBill | O(n) | O(n) call stack |
+
+Order of calculation: subtotal, minus discount, plus tax on the discounted amount. `TAX_RATE` (10%) and `DISCOUNT_RATE` (5%) are named constants.
+
+### 13. Undo (stack built with a linked list)
+| Operation | Time | Space |
+|-----------|------|-------|
+| push (inside addItem) | O(1) | O(1) |
+| undoLast (pop, then find the previous node and unlink) | O(n) | O(1) |
+
+### 14. Order history (doubly linked list)
+| Operation | Time | Space |
+|-----------|------|-------|
+| addOrder (append at tail) | O(n) for the summary and total, O(1) to link | O(n) |
+| back / forward | O(1) | O(1) |
+| showCurrent | O(1) | O(1) |
+
+### 15. File handling (`orders.txt`)
+| Operation | Time | Space |
+|-----------|------|-------|
+| saveToFile | O(H) | O(1) |
+| loadFromFile | O(L) | O(H) |
+
+Each line is `orderId,total,summary`. The history list is rebuilt from the lines when the file is loaded.
 
 ## Notes
 - Bubble sort is used because it is covered in the course; it is fine for a small menu.
