@@ -95,7 +95,7 @@ public:
     // ---------- sendToKitchen: copy every item into the kitchen queue ----------
     // Each item becomes one kitchen Order (status Pending). Time: O(n)
     // nextOrderId is a reference so the caller's counter really moves forward.
-    int sendToKitchen(KitchenQueue& kitchen, int table, int& nextOrderId) const {
+    int sendToKitchen(KitchenQueue& kitchen, int table, int& nextOrderId) const { //const so it wont modify customers linked list 
         int sent = 0;
         for (BillItemNode* cur = head; cur != nullptr; cur = cur->next) {
             Order o;
@@ -108,7 +108,7 @@ public:
             kitchen.enqueue(o);
             sent++;
         }
-        return sent;
+        return sent; //sends the total number of items sent to kitchen
     }
 
     // ---------- display: print every item ----------
@@ -123,13 +123,14 @@ public:
     }
 
     // builds one line of text like "Zinger Burger x2; Cola x1". Time: O(n)
+
     string summary() {
         string s;
-        BillItemNode* cur = head;
+        BillItemNode* cur = head;  
         while (cur != nullptr) {
             if (!s.empty()) s += "; ";                       // separator between items
             s += cur->name + " x" + to_string(cur->qty);     // to_string turns a number into text
-            cur = cur->next;
+            cur = cur->next;     //"qty"
         }
         return s;
     }
@@ -151,13 +152,13 @@ public:
     // final amount the customer pays. Time: O(n)
     double getGrandTotal() {
         return getTotal() - getDiscount() + getTax();
-    }
+    } 
 
     // prints the whole bill. Time: O(n)
     void printBill() {
         cout << "\n  ===== BILL =====\n";
         display();                                   // reuse the display function
-        cout << fixed << setprecision(2);            // always show 2 decimal places
+        cout << fixed << setprecision(2);            // always show 2 decimal places after .
         cout << "  ------------------\n";
         cout << "  Subtotal:    " << getTotal() << "\n";
         cout << "  Discount:   -" << getDiscount() << "\n";
@@ -167,10 +168,10 @@ public:
 
     // ---------- undoLast: remove the most recently added item ----------
     // Time: O(n), because in a singly linked list we must walk to find the node BEFORE it
-    bool undoLast() {
+    bool undoLast() { //undotop points to the top of the stack called undonode stack
         if (undoTop == nullptr) return false;      // nothing to undo
 
-        UndoNode* top = undoTop;                   // pop: take the top entry off the stack
+        UndoNode* top = undoTop;                   //we create a pointer top; pop: take the top entry off the stack
         undoTop = top->next;
         BillItemNode* target = top->item;          // the order node we must remove
         delete top;                                // free the stack entry
@@ -180,19 +181,19 @@ public:
             if (tail == target) tail = nullptr;    // it was the only node
         } else {
             BillItemNode* prev = head;
-            while (prev->next != target) prev = prev->next;   // find the node before it
+            while (prev->next != target) prev = prev->next;   // find the node before target node we want to del
             prev->next = target->next;             // skip over target
-            if (tail == target) tail = prev;       // prev is the new last node
+            if (tail == target) tail = prev;       // prev is the new last node in case target was tail
         }
         delete target;                             // free the removed item
-        return true;
+        return true;        //undo operation was successful
     }
 
     // ---------- Destructor: runs automatically when the Order is destroyed ----------
     // to avoid memory leak
     
     // Time: O(n).
-    ~CustomerOrder() {
+    ~CustomerOrder() { //undonode and biillitemnode
         BillItemNode* cur = head;      // start at the first node
         while (cur != nullptr) {
             BillItemNode* nxt = cur->next;   // save the next node's address FIRST,
@@ -201,7 +202,7 @@ public:
             cur = nxt;                    // move on to the saved next node
         }
         while (undoTop != nullptr) {
-        UndoNode* nxt = undoTop->next;
+        UndoNode* nxt = undoTop->next; 
         delete undoTop;
         undoTop = nxt;
         }
@@ -262,7 +263,7 @@ public:
         return true;
     }
 
-    // print the order we are looking at. Time: O(1)
+    // print the order we are looking at. Time: O(1) 
     void showCurrent() {
         if (current == nullptr) { cout << "  (no past orders)\n"; return; }
         cout << "  Order #" << current->orderId << ": " << current->summary
@@ -289,7 +290,7 @@ public:
         while (getline(in, line)) {                       // one line = one order
             stringstream ss(line);
             string id, total, summary;
-            if (getline(ss, id, ',') && getline(ss, total, ',') && getline(ss, summary)) {
+            if (getline(ss, id, ',') && getline(ss, total, ',') && getline(ss, summary)) { //reads ch until 1st ,
                 HistoryNode* node = new HistoryNode(atoi(id.c_str()), summary, atof(total.c_str()));
                 if (head == nullptr) {
                     head = tail = node;
@@ -298,7 +299,7 @@ public:
                     node->prev = tail;
                     tail = node;
                 }
-                if (node->orderId >= nextId) nextId = node->orderId + 1;   // keep ids growing
+                if (node->orderId >= nextId) nextId = node->orderId + 1;   // keep ids growing, no same ids
             }
         }
         current = tail;                                   // start at the newest order
@@ -323,18 +324,21 @@ public:
 // =====================================================
 // "Order&" and "MenuManager&" are references: the function works on the REAL objects,
 // not copies. That is why the order really gets the new item.
+//inline allows f to be used as header file
 inline bool addFromMenu(CustomerOrder& order, MenuManager& menu, int itemId, int qty) {
-    int i = menu.linearSearchById(itemId);   // position of the item in mariams array, or -1 if not found
-  
+    int i = menu.linearSearchById(itemId);   // searches for the item in mariams array by id
+       //food item wasnt found
     if (i == -1 || qty <= 0) return false;   // item doesn't exist or quantity is invalid: stop here
 
     const MenuItem& m = menu.at(i);          // get the item. "const" = we only read it, never change it
     order.addItem(m.id, m.name, m.price, qty);   // COPY id, name, price into our own node.
                                                  // Later price changes in the menu won't change old orders.
     return true;                             // successssss
+
+    //search menu for id-> then find item at i=position ->check validity -> add item to orde->return true
 }
 
-// Demo from orders_demo.cpp (Admin menu -> "Run orders demo")
+// run a demonstartion of the orders system
 void runOrdersDemo();
 
 #endif   // end of the include guard
