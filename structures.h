@@ -87,7 +87,7 @@ struct WaitingCustomer {
 
 class WaitingList {
     static const int CAP = 10;
-    Customer arr[CAP];
+    WaitingCustomer arr[CAP];
     int front, rear, count;
 public:
     WaitingList() : front(0), rear(-1), count(0) {} // constructor
