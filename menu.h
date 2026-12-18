@@ -5,10 +5,10 @@
 #ifndef MENU_H
 #define MENU_H
 
-#include "structures.h"
-#include <sstream>
-#include <cstdlib>
-#include <cctype>
+#include "structures.h" //our file not a library
+#include <sstream> //lets u read string as if it were input
+#include <cstdlib> // converts texts into numbers 
+#include <cctype> //converts to lowercase so searches ignore capital letters
 
 // ---------- small helpers ----------
 inline string toLower(string s) {                 // O(L)
@@ -35,7 +35,7 @@ struct MenuItem {
     string category;   // full path from root, e.g. "Food/Fast Food/Burger"
 };
 
-enum SortKey { BY_ID, BY_PRICE, BY_NAME, UNSORTED };
+enum SortKey { BY_ID, BY_PRICE, BY_NAME, UNSORTED }; //how to sort 
 
 // =====================================================
 // Category tree (first-child / next-sibling representation)
@@ -46,13 +46,13 @@ enum SortKey { BY_ID, BY_PRICE, BY_NAME, UNSORTED };
 //   +-- Drinks
 // Printing / counting / deleting use recursion.
 // =====================================================
-struct CategoryNode {
+struct CategoryNode { //one category such as 'food'
     string name;
     CategoryNode* firstChild;
     CategoryNode* nextSibling;
 };
 
-class CategoryTree {
+class CategoryTree { //eg:So "Food" points down to "Fast Food"
     CategoryNode* root;
 
     static CategoryNode* makeNode(const string& name) {
@@ -60,7 +60,8 @@ class CategoryTree {
     }
 
     // find direct child by name (case-insensitive): O(c), c = children
-    static CategoryNode* findChild(CategoryNode* parent, const string& name) {
+    static CategoryNode* findChild(CategoryNode* parent, const string& name) { //starts at the parent's first 
+       // child and follows the nextSibling arrows, checking each name.
         for (CategoryNode* c = parent->firstChild; c != NULL; c = c->nextSibling)
             if (toLower(c->name) == toLower(name)) return c;
         return NULL;
@@ -75,13 +76,13 @@ class CategoryTree {
     }
 
     // recursive count of nodes: O(V)
-    static int countRec(const CategoryNode* node) {
+    static int countRec(const CategoryNode* node) { //countRec counts how many categories there are
         if (node == NULL) return 0;
         return 1 + countRec(node->firstChild) + countRec(node->nextSibling);
     }
 
     // recursive print: O(V * n) because every category scans the item array
-    static void printRec(const CategoryNode* node, int depth, const string& path,
+    static void printRec(const CategoryNode* node, int depth, const string& path, //prints the tree
                          const MenuItem* items, int n) {
         for (const CategoryNode* c = node->firstChild; c != NULL; c = c->nextSibling) {
             string p = path.empty() ? c->name : path + "/" + c->name;
@@ -95,8 +96,8 @@ class CategoryTree {
     }
 
 public:
-    CategoryTree() { root = makeNode("Menu"); }
-    ~CategoryTree() { destroy(root); }
+    CategoryTree() { root = makeNode("Menu"); } //creates the root box called "Menu" when the tree is made
+    ~CategoryTree() { destroy(root); } // when the tree is no longer needed, it calls destroy to free memory
     CategoryTree(const CategoryTree&) = delete;
     CategoryTree& operator=(const CategoryTree&) = delete;
 
@@ -134,9 +135,9 @@ public:
 // =====================================================
 class MenuManager {
 public:
-    static const int MAX = 100;
+    static const int MAX = 100; //the most items it can hold
 private:
-    MenuItem items[MAX];
+    MenuItem items[MAX]; //the array (list) of dishes
     int n;
     int nextId;
     SortKey sortedBy;      // how the array is currently ordered (needed for binary search)
@@ -154,12 +155,12 @@ private:
 
     // recursive merge sort on items[lo..hi]: O(n log n), stable
     void mergeRec(int lo, int hi, SortKey k, MenuItem* tmp) {
-        if (lo >= hi) return;
-        int mid = (lo + hi) / 2;
-        mergeRec(lo, mid, k, tmp);
+        if (lo >= hi) return; // If the section has 0 or 1 items, it's already sorted, so stop
+        int mid = (lo + hi) / 2; //Split it at mid
+        mergeRec(lo, mid, k, tmp); //Sort the left half and the right half by calling itself
         mergeRec(mid + 1, hi, k, tmp);
         int i = lo, j = mid + 1, t = lo;
-        while (i <= mid && j <= hi)
+        while (i <= mid && j <= hi) 
             tmp[t++] = before(items[j], items[i], k) ? items[j++] : items[i++];
         while (i <= mid) tmp[t++] = items[i++];
         while (j <= hi)  tmp[t++] = items[j++];
@@ -179,9 +180,9 @@ public:
         tree.addPath("Desserts");
     }
 
-    int size() const { return n; }
+    int size() const { return n; } // how many items there are
     const MenuItem& at(int i) const { return items[i]; }       // O(1)
-    int categoryCount() const { return tree.countCategories(); }
+    int categoryCount() const { return tree.countCategories(); } //how many categories there are
 
     // ---------- category ----------
     bool addCategory(const string& path) { return tree.addPath(path) != ""; }   // O(d * c)
@@ -199,7 +200,8 @@ public:
     }
 
     // Remove by id: linear search + shift left: O(n)
-    bool removeItem(int id) {
+    bool removeItem(int id) { //finds the item's position, then moves 
+        // every item after it one step left to cover the gap, and reduces n by 1
         int i = linearSearchById(id);
         if (i == -1) return false;
         for (int j = i; j < n - 1; j++) items[j] = items[j + 1];
@@ -222,18 +224,20 @@ public:
         return -1;
     }
     int linearSearchByName(const string& name) const {   // O(n * L)
-        string key = toLower(trim(name));
+        string key = toLower(trim(name)); //check items one by one from the start, 
+        //like reading a list from top to bottom
         for (int i = 0; i < n; i++) if (toLower(items[i].name) == key) return i;
         return -1;
     }
     // Binary search needs a sorted array. If it is not sorted by the right key,
     // it is merge-sorted first (O(n log n)); after that every search is O(log n).
     int binarySearchById(int id) {
-        ensureSorted(BY_ID);
+        ensureSorted(BY_ID); //Make sure the list is sorted by the right key
         int lo = 0, hi = n - 1;
         while (lo <= hi) {
-            int mid = (lo + hi) / 2;
-            if (items[mid].id == id) return mid;
+            int mid = (lo + hi) / 2; //Look at the middle item
+            if (items[mid].id == id) return mid; //If it matches, done. If the 
+            //target is bigger, keep only the right half; if smaller, keep only the left half
             if (items[mid].id < id) lo = mid + 1; else hi = mid - 1;
         }
         return -1;
@@ -253,6 +257,9 @@ public:
 
     // ---------- sorting (key = BY_PRICE or BY_NAME, ascending) ----------
     // Bubble sort: O(n^2) average/worst, O(n) best (already sorted)
+//walks through the list and swaps any two neighbours that are in the wrong order. 
+//Big values "bubble" to the end. If a full pass makes no swaps, the list is 
+sorted, so it stops early
     void sortBubble(SortKey k) {
         for (int i = 0; i < n - 1; i++) {
             bool swapped = false;
@@ -267,6 +274,7 @@ public:
     }
 
     // Insertion sort: O(n^2) worst/average, O(n) best
+//takes each item (key) and slides it left past bigger items until it reaches its correct spot
     void sortInsertion(SortKey k) {
         for (int i = 1; i < n; i++) {
             MenuItem key = items[i];
@@ -278,18 +286,18 @@ public:
     }
 
     // Merge sort (recursive): O(n log n) all cases, O(n) extra space
-    void sortMerge(SortKey k) {
+    void sortMerge(SortKey k) { //makes the temporary array and calls mergeRec on the whole list
         MenuItem tmp[MAX];
         if (n > 1) mergeRec(0, n - 1, k, tmp);
         sortedBy = k;
     }
 
     // ---------- display ----------
-    void printItem(int i) const {                          // O(1)
+    void printItem(int i) const {    //prints one dish on one line        // O(1)
         cout << "  [" << items[i].id << "] " << items[i].name << " | "
              << fixed << setprecision(2) << items[i].price << " | " << items[i].category << "\n";
     }
-    void display() const {                                 // O(n)
+    void display() const {     // prints all dishes as a table              // O(n)
         if (n == 0) { cout << "  (menu is empty)\n"; return; }
         cout << left << setw(6) << "  ID" << setw(24) << "Name" << setw(10) << "Price" << "Category\n";
         for (int i = 0; i < n; i++)
@@ -297,10 +305,12 @@ public:
                  << setw(10) << fixed << setprecision(2) << items[i].price << items[i].category << "\n";
     }
     void displayTree() const { tree.print(items, n); }     // O(V * n)
+// prints the category tree with the dishes inside it
 
     // ---------- file handling: menu.txt (id,name,price,category) ----------
     // Save all items: O(n)
-    bool saveToFile(const string& file) const {
+    bool saveToFile(const string& file) const { 
+        //Opens the file. If it can't, it prints an error and returns false
         ofstream out(file.c_str());
         if (!out) { cout << "Could not open " << file << "\n"; return false; }
         for (int i = 0; i < n; i++)
